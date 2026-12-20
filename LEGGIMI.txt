@@ -1,0 +1,28 @@
+OBUZGYM 4.0 OFFLINE
+===================
+
+L'app funziona senza internet, senza account e senza server.
+Tutti i dati restano sul telefono di chi la usa.
+
+CONTENUTO
+- app/        l'applicazione completa (da aprire o pubblicare cosi' com'e')
+- sviluppo/   schema del database e convertitore usato per creare i file personali dalla 3.1
+
+PROVA SUL PC
+1. Apri la cartella app e fai doppio clic su index.html (Chrome o Edge).
+2. Scegli "Ho un file di backup ObuzGym" e seleziona ObuzGym_Alessandro.obuzgym.
+   I dati del PC restano separati da quelli del telefono.
+
+FILE PERSONALI
+- ObuzGym_Alessandro.obuzgym e ObuzGym_Giorgio.obuzgym contengono lo storico completo di ciascuno.
+- Al primo avvio sul telefono: "Ho un file di backup ObuzGym" e si sceglie il proprio file.
+- Contengono dati personali: non pubblicarli online e non metterli in repository pubblici.
+
+CONDIVIDERE UNA SCHEDA
+Scheda > Esporta scheda: si crea un file .json con la sola struttura della scheda,
+senza pesi, allenamenti o record. Chi lo riceve va su Schede > Importa scheda da file.
+La scheda importata diventa sua e indipendente dall'originale.
+
+BACKUP
+Profilo > Salva backup completo. Il file .obuzgym va conservato fuori dal telefono
+(Drive, email, PC). La Home ricorda di farlo se sono passati 7 giorni.

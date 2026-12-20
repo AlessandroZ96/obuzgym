@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, birth_date TEXT, sex TEXT, avatar TEXT DEFAULT 'auto', created_at TEXT, uuid TEXT);
+CREATE TABLE IF NOT EXISTS bodyweight(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, date TEXT NOT NULL, kg REAL NOT NULL, uuid TEXT, UNIQUE(user_id, date));
+CREATE TABLE IF NOT EXISTS exercises(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, name TEXT NOT NULL, name_lc TEXT NOT NULL, muscle TEXT NOT NULL, fundamental TEXT, canonical_id INTEGER, name_key TEXT, equipment TEXT, linked_at TEXT, muscles TEXT, deleted_at TEXT, uuid TEXT, UNIQUE(user_id, name_lc));
+CREATE TABLE IF NOT EXISTS exercise_links(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, exercise_id INTEGER NOT NULL, target_id INTEGER, action TEXT NOT NULL, details TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS exercise_pair_ignored(user_id INTEGER NOT NULL, a_id INTEGER NOT NULL, b_id INTEGER NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(user_id, a_id, b_id));
+CREATE TABLE IF NOT EXISTS plans(id INTEGER PRIMARY KEY, owner_id INTEGER NOT NULL, author TEXT, origin_tag TEXT, name TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 0, is_old INTEGER NOT NULL DEFAULT 0, created_at TEXT, activated_at TEXT, unique_tag TEXT, parent_id INTEGER, lineage_id INTEGER, superseded_by INTEGER, version_no INTEGER DEFAULT 1, family_uuid TEXT, imported_at TEXT, uuid TEXT);
+CREATE TABLE IF NOT EXISTS plan_days(id INTEGER PRIMARY KEY, plan_id INTEGER NOT NULL, idx INTEGER NOT NULL, name TEXT, uuid TEXT, UNIQUE(plan_id, idx));
+CREATE TABLE IF NOT EXISTS plan_items(id INTEGER PRIMARY KEY, day_id INTEGER NOT NULL, pos INTEGER NOT NULL, exercise_id INTEGER NOT NULL, sets INTEGER NOT NULL, reps INTEGER NOT NULL, iso_s INTEGER, neg_s INTEGER, drop_count INTEGER, drop_reps TEXT, is_bodyweight INTEGER NOT NULL DEFAULT 0, superset TEXT, archived INTEGER DEFAULT 0, failure INTEGER DEFAULT 0, rest_s INTEGER, prev_item_id INTEGER, uuid TEXT);
+CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, plan_id INTEGER NOT NULL, day_idx INTEGER NOT NULL, date TEXT NOT NULL, started_at TEXT, finished_at TEXT, status TEXT NOT NULL DEFAULT 'in_progress', uuid TEXT);
+CREATE TABLE IF NOT EXISTS session_items(id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, pos INTEGER, source_item_id INTEGER, exercise_id INTEGER, name TEXT, muscle TEXT, fundamental TEXT, sets INTEGER, reps INTEGER, iso_s INTEGER, neg_s INTEGER, drop_count INTEGER, drop_reps TEXT, is_bodyweight INTEGER, superset TEXT, failure INTEGER DEFAULT 0, rest_s INTEGER, next_load TEXT DEFAULT 'same', uuid TEXT, UNIQUE(session_id, source_item_id));
+CREATE TABLE IF NOT EXISTS set_logs(id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, session_item_id INTEGER, exercise_id INTEGER NOT NULL, set_no INTEGER NOT NULL, kg REAL, reps INTEGER, done INTEGER NOT NULL, bw_kg REAL, updated_at TEXT, next_load TEXT DEFAULT 'same', failure INTEGER DEFAULT 0, uuid TEXT);
+CREATE TABLE IF NOT EXISTS drop_logs(id INTEGER PRIMARY KEY, set_log_id INTEGER NOT NULL, drop_no INTEGER NOT NULL, kg REAL, reps INTEGER, uuid TEXT, UNIQUE(set_log_id, drop_no));
+CREATE TABLE IF NOT EXISTS obuz_recaps(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT NOT NULL, payload TEXT NOT NULL, uuid TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_plans_tag ON plans(unique_tag);
+CREATE INDEX IF NOT EXISTS ix_plans_lineage ON plans(lineage_id);
+CREATE INDEX IF NOT EXISTS ix_sess_user ON sessions(user_id, status, date);
+CREATE INDEX IF NOT EXISTS ix_logs_sess ON set_logs(session_id);
+CREATE INDEX IF NOT EXISTS ix_logs_ex ON set_logs(exercise_id, done);
+CREATE INDEX IF NOT EXISTS ix_logs_item ON set_logs(session_item_id);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_setlogs_slot ON set_logs(session_id, session_item_id, set_no) WHERE session_item_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_ex_key ON exercises(user_id, name_key);
+CREATE INDEX IF NOT EXISTS ix_ex_canon ON exercises(canonical_id);
+CREATE INDEX IF NOT EXISTS ix_items_prev ON plan_items(prev_item_id);
+CREATE INDEX IF NOT EXISTS ix_items_day ON plan_items(day_id);
+CREATE INDEX IF NOT EXISTS ix_sitems_sess ON session_items(session_id);
+CREATE INDEX IF NOT EXISTS ix_drops_log ON drop_logs(set_log_id)
